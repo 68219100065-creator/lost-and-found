@@ -1,76 +1,110 @@
+%%writefile app.py
 import streamlit as st
 
-#ตั้งค่าเว็บไซต์
+# ตั้งค่าเว็บไซต์
 st.set_page_config(
-    page_title="BOOKING MISUIC FEASTIVAY",
-    page_icon="🎫"
+    page_title="LOST AND FOUND SYSTEM",
+    page_icon="🔎"
 )
 
-#กำหนดราคาตั๋ว
-prices = {
-    "Standard":100,
-    "VIP":250,
-    "Premium":400
-}
+# สร้างพื้นที่เก็บข้อมูล
+if "items" not in st.session_state:
+    st.session_state.items = []
 
-#แสดงหัวข้อเว็บไวต์
-st.title("🎫BOOKING MISUIC FEASTIVAY")
-st.write("ระบบจำหน่ายตั๋วออนไลน์")
+# แสดงหัวข้อเว็บไซต์
+st.title("🔎 LOST AND FOUND SYSTEM")
+st.write("ระบบแจ้งของหายและติดตามสิ่งของ")
 
 st.divider()
 
-#แสดงประเภทตั๋ว
-st.subheader("ประเภทตั๋ว")
-col1, col2, col3 = st.columns(3)
-with col1:
-  st.info("Standard")
-  st.write("100 บาท")
+# เมนูการใช้งาน
+menu = st.selectbox(
+    "เลือกเมนูการใช้งาน",
+    ["แจ้งของหาย", "แจ้งพบของ", "รายการของหายและของที่พบ"]
+)
 
-with col1:
-  st.info("VIP")
-  st.write("250 บาท")
+# เมนูแจ้งของหาย
+if menu == "แจ้งของหาย":
 
-with col1:
-  st.info("Premium")
-  st.write("400 บาท")
+    st.subheader("📝 แบบฟอร์มแจ้งของหาย")
+
+    name = st.text_input("ชื่อผู้แจ้ง")
+    item = st.text_input("ชื่อสิ่งของที่หาย")
+
+    category = st.selectbox(
+        "ประเภทสิ่งของ",
+        ["อุปกรณ์การเรียน", "อุปกรณ์อิเล็กทรอนิกส์",
+         "ของใช้ส่วนตัว", "กระเป๋า", "อื่น ๆ"]
+    )
+
+    location = st.text_input("สถานที่ที่ทำหาย")
+    date = st.date_input("วันที่ทำหาย")
+    detail = st.text_area("รายละเอียดเพิ่มเติม")
+
+    if st.button("ยืนยันการแจ้งของหาย"):
+
+        if name.strip() == "" or item.strip() == "" or location.strip() == "":
+            st.error("กรุณากรอกข้อมูลให้ครบถ้วน")
+        else:
+            st.session_state.items.append({
+                "name": name,
+                "item": item,
+                "category": category,
+                "location": location,
+                "date": str(date),
+                "detail": detail,
+                "status": "กำลังตามหา"
+            })
+
+            st.success("แจ้งของหายเรียบร้อยแล้ว!")
+
+# เมนูแจ้งพบของ
+elif menu == "แจ้งพบของ":
+
+    st.subheader("📦 แบบฟอร์มแจ้งพบของ")
+
+    finder = st.text_input("ชื่อผู้พบ")
+    found_item = st.text_input("ชื่อสิ่งของที่พบ")
+    found_location = st.text_input("สถานที่ที่พบ")
+    found_date = st.date_input("วันที่พบของ")
+
+    if st.button("ยืนยันการแจ้งพบของ"):
+
+        if finder.strip() == "" or found_item.strip() == "" or found_location.strip() == "":
+            st.error("กรุณากรอกข้อมูลให้ครบถ้วน")
+        else:
+            st.session_state.items.append({
+                "name": finder,
+                "item": found_item,
+                "category": "ของที่พบ",
+                "location": found_location,
+                "date": str(found_date),
+                "detail": "",
+                "status": "พบสิ่งของแล้ว"
+            })
+
+            st.success("แจ้งพบของเรียบร้อยแล้ว!")
+
+# เมนูแสดงรายการ
+elif menu == "รายการของหายและของที่พบ":
+
+    st.subheader("📋 รายการของหายและของที่พบ")
+
+    if len(st.session_state.items) == 0:
+        st.info("ยังไม่มีรายการแจ้งของหายหรือแจ้งพบของ")
+    else:
+        for i, data in enumerate(st.session_state.items):
+
+            with st.expander(f"{i+1}. {data['item']}"):
+
+                st.write("ชื่อผู้แจ้ง:", data["name"])
+                st.write("สิ่งของ:", data["item"])
+                st.write("ประเภท:", data["category"])
+                st.write("สถานที่:", data["location"])
+                st.write("วันที่:", data["date"])
+                st.write("รายละเอียด:", data["detail"])
+                st.write("สถานะ:", data["status"])
 
 st.divider()
 
-#แบบฟอร์มสั่งซื้อ
-st.subheader("แบบฟอร์มสั่งซื้อ")
-name = st.text_input("ชื่อผู้ใช้")
-ticket = st.selectbox(
-    "เลือกประเภทตั๋ว"
-    ["Standard", "VIP", "Premium"]
-)
-quantity = st.number_input(
-    "จำนวนตั๋ว", 
-    min_value = 1,
-    max_value = 10,
-    value = 1
-)
-
-#คำนวนราคาตั๋ว
-price = prices[ticket]
-total = price * quantity
-
-st.write("ราคาต่อตั๋ว: ", price, "บาท")
-st.write("จำนวน: ", quantity, "ใบ")
-st.subheader(f"ยอดรวม{total:,}บาท")
-
-#การยืนยันคำสั่งซื่อ
-if st.button("ยืนยัยการสั่งซื้อ"):
-  if name == " ":
-    st.error("กรุณากรอกชื่อผู้ซื้อ")
-  else:
-    st.success("คำสั่งซื้อตั๋วเรียบร้อยแล้ว!")
-
-    st.subheaber("สรุปคำสั่งซื้อ")
-
-    st.write("ชื่อผู้ซื้อ: ", name)
-    st.write("ประเภทตั๋ว: ", ticket)
-    st.write("จำนวน: ", quantity, "ใบ")
-    st.write("ราคาต่อตั๋ว: ", price,"บาท")
-
-    st.success(f"ยอดชำระ{total:,}บาท")
-st.caption("BOOKING MISUIC FEASTIVAY")
+st.caption("LOST AND FOUND SYSTEM | ระบบแจ้งของหาย")
