@@ -1,3 +1,4 @@
+%%writefile testapp.py
 import streamlit as st
 
 # ตั้งค่าเว็บไซต์
